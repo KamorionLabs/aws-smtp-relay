@@ -17,10 +17,11 @@ type SESEmailClient interface {
 
 // Client implements the Relay interface.
 type Client struct {
-	sesClient SESEmailClient
-	setName   *string
-	filter    *relay.Filter
-	arns      *relay.ARNs
+	sesClient  SESEmailClient
+	setName    *string
+	tenantName *string
+	filter     *relay.Filter
+	arns       *relay.ARNs
 }
 
 // Send uses the client SESEmailClient to send email data via SESv2 API
@@ -39,6 +40,7 @@ func (c Client) Send(
 		// If set, it should include the friendly name (if one is used) and source email.
 		input := &sesv2.SendEmailInput{
 			ConfigurationSetName: c.setName,
+			TenantName:           c.tenantName,
 			Destination: &sesv2types.Destination{
 				ToAddresses: allowedRecipients,
 			},
@@ -71,8 +73,10 @@ func (c Client) Send(
 }
 
 // New creates a new client with AWS SDK v2 configuration using SESv2 API.
+// A nil tenantName sends without an SES tenant.
 func New(
 	configurationSetName *string,
+	tenantName *string,
 	filter *relay.Filter,
 	arns *relay.ARNs,
 ) Client {
@@ -81,9 +85,10 @@ func New(
 		panic("unable to load SDK config, " + err.Error())
 	}
 	return Client{
-		sesClient: sesv2.NewFromConfig(cfg),
-		setName:   configurationSetName,
-		filter:    filter,
-		arns:      arns,
+		sesClient:  sesv2.NewFromConfig(cfg),
+		setName:    configurationSetName,
+		tenantName: tenantName,
+		filter:     filter,
+		arns:       arns,
 	}
 }

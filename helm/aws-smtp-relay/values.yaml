@@ -45,6 +45,8 @@ config:
   awsRegion: ""
   # SES configuration set name (SES_CONFIGURATION_SET_NAME).
   setName: ""
+  # SES tenant name (SES_TENANT_NAME). Requires relayAPI: ses.
+  tenantName: ""
 
   # Cross-account ARNs (SES_SOURCE_ARN, SES_FROM_ARN, SES_RETURN_PATH_ARN).
   sourceArn: ""

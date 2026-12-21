@@ -39,6 +39,7 @@ Set `image.tag` to run another release of the relay.
 | `config.relayAPI`       | `RELAY_API` (`ses`/`pinpoint`) | `ses`            |
 | `config.awsRegion`      | `AWS_REGION`                 | `""`               |
 | `config.setName`        | `SES_CONFIGURATION_SET_NAME` | `""`               |
+| `config.tenantName`     | `SES_TENANT_NAME`            | `""`               |
 | `config.sourceArn`      | `SES_SOURCE_ARN`             | `""`               |
 | `config.fromArn`        | `SES_FROM_ARN`               | `""`               |
 | `config.returnPathArn`  | `SES_RETURN_PATH_ARN`        | `""`               |
