@@ -30,6 +30,7 @@ var (
 	onlyTLS        = flag.Bool("t", LookupEnvOrBool("REQUIRE_TLS", false), "Listen for incoming TLS connections only")
 	relayAPI       = flag.String("r", LookupEnvOrString("RELAY_API", "ses"), "Relay API to use (ses|pinpoint)")
 	setName        = flag.String("e", LookupEnvOrString("SES_CONFIGURATION_SET_NAME", ""), "Amazon SES Configuration Set Name")
+	tenantName     = flag.String("T", LookupEnvOrString("SES_TENANT_NAME", ""), "Amazon SES Tenant Name")
 	ips            = flag.String("i", LookupEnvOrString("ALLOWED_IPS", ""), "Allowed client IPs (comma-separated)")
 	user           = flag.String("u", LookupEnvOrString("AUTH_USERNAME", ""), "Authentication username")
 	allowFrom      = flag.String("l", LookupEnvOrString("ALLOWED_SENDERS_REGEX", ""), "Allowed sender emails regular expression")
@@ -164,9 +165,12 @@ func configure() error {
 	}
 	switch *relayAPI {
 	case "pinpoint":
+		if *tenantName != "" {
+			return errors.New("SES tenant name requires the ses relay API")
+		}
 		relayClient = pinpointrelay.New(setName, filter)
 	case "ses":
-		relayClient = sesrelay.New(setName, filter, arns)
+		relayClient = sesrelay.New(setName, toStringPtr(*tenantName), filter, arns)
 	default:
 		return errors.New("Invalid relay API: " + *relayAPI)
 	}

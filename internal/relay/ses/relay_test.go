@@ -242,6 +242,32 @@ func TestSendWithApiError(t *testing.T) {
 	}
 }
 
+func TestSendWithoutTenantName(t *testing.T) {
+	origin := net.TCPAddr{IP: []byte{127, 0, 0, 1}}
+	setName := ""
+	input, _, _, _ := sendHelper(&origin, "alice@example.org", []string{"bob@example.org"}, []byte("TEST"), &setName, nil, nil, nil, nil)
+	if input.TenantName != nil {
+		t.Errorf("Unexpected TenantName: %s. Expected: nil", *input.TenantName)
+	}
+}
+
+func TestSendWithTenantName(t *testing.T) {
+	origin := net.TCPAddr{IP: []byte{127, 0, 0, 1}}
+	tenantName := "tenant-a"
+	c := Client{
+		sesClient:  &mockSESClient{},
+		tenantName: &tenantName,
+		filter:     &relay.Filter{},
+	}
+	defer func() { testData.input = nil }()
+	if err := c.Send(&origin, "alice@example.org", []string{"bob@example.org"}, []byte("TEST")); err != nil {
+		t.Errorf("Unexpected error: %s", err)
+	}
+	if testData.input.TenantName == nil || *testData.input.TenantName != tenantName {
+		t.Errorf("Unexpected TenantName: %v. Expected: %s", testData.input.TenantName, tenantName)
+	}
+}
+
 func TestNew(t *testing.T) {
 	setName := ""
 	allowFromRegExp, _ := regexp.Compile(`^admin@example\.org$`)
@@ -255,13 +281,17 @@ func TestNew(t *testing.T) {
 		ReturnPathArn: &returnPathArn,
 	}
 	filter := &relay.Filter{AllowFrom: allowFromRegExp, DenyTo: denyToRegExp}
-	client := New(&setName, filter, arns)
+	tenantName := "tenant-a"
+	client := New(&setName, &tenantName, filter, arns)
 	_, ok := interface{}(client).(relay.Client)
 	if !ok {
 		t.Error("Unexpected: client is not a relay.Client")
 	}
 	if client.setName != &setName {
 		t.Errorf("Unexpected setName: %s", *client.setName)
+	}
+	if client.tenantName != &tenantName {
+		t.Errorf("Unexpected tenantName: %s", *client.tenantName)
 	}
 	if client.filter != filter {
 		t.Errorf("Unexpected filter: %v", client.filter)

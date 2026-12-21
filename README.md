@@ -222,6 +222,8 @@ Usage of aws-smtp-relay:
         Relay API to use (ses|pinpoint) (default "ses")
   -s    Require TLS via STARTTLS extension
   -t    Listen for incoming TLS connections only
+  -T string
+        Amazon SES Tenant Name
   -u string
         Authentication username
   -w string
@@ -413,6 +415,21 @@ This relay uses the **Amazon SES v2 API** which maps ARN parameters as follows:
 For more information about SESv2 sending authorization, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/sending-authorization.html).
 
 See [AWS SES Cross-Account Sending](https://docs.aws.amazon.com/ses/latest/dg/sending-authorization.html) for more details.
+
+### Tenants
+
+To send through an
+[Amazon SES tenant](https://docs.aws.amazon.com/ses/latest/dg/tenants.html),
+pass its name with `-T` (or `SES_TENANT_NAME`):
+
+```sh
+aws-smtp-relay -e my-configuration-set -T my-tenant
+```
+
+The relay sets `TenantName` on every `SendEmail` call. SES then rejects the
+message unless the sending identity and the configuration set are associated
+with that tenant. Tenants are an SES feature, so `-T` cannot be combined with
+`-r pinpoint`.
 
 ### Region
 

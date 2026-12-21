@@ -17,6 +17,9 @@ data:
   {{- with .Values.config.setName }}
   SES_CONFIGURATION_SET_NAME: {{ . | quote }}
   {{- end }}
+  {{- with .Values.config.tenantName }}
+  SES_TENANT_NAME: {{ . | quote }}
+  {{- end }}
   {{- with .Values.config.sourceArn }}
   SES_SOURCE_ARN: {{ . | quote }}
   {{- end }}

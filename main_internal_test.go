@@ -137,6 +137,7 @@ func resetHelper() {
 	*onlyTLS = false
 	*relayAPI = "ses"
 	*setName = ""
+	*tenantName = ""
 	*ips = ""
 	*user = ""
 	*allowFrom = ""
@@ -190,6 +191,32 @@ func TestConfigureWithPinpointRelay(t *testing.T) {
 	_, ok := interface{}(relayClient).(pinpointrelay.Client)
 	if !ok {
 		t.Error("Unexpected: relayClient function is not an sesrelay.Client")
+	}
+}
+
+func TestConfigureWithTenantName(t *testing.T) {
+	resetHelper()
+	*tenantName = "tenant-a"
+	err := configure()
+	if err != nil {
+		t.Errorf("Unexpected error: %s", err)
+	}
+	_, ok := interface{}(relayClient).(sesrelay.Client)
+	if !ok {
+		t.Error("Unexpected: relayClient function is not an sesrelay.Client")
+	}
+}
+
+func TestConfigureWithTenantNameAndPinpointRelay(t *testing.T) {
+	resetHelper()
+	*relayAPI = "pinpoint"
+	*tenantName = "tenant-a"
+	err := configure()
+	if err == nil {
+		t.Error("Unexpected nil error")
+	}
+	if relayClient != nil {
+		t.Errorf("Unexpected relay client: %s", relayClient)
 	}
 }
 
